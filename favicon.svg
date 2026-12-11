@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-66 -64 136 136" width="136" height="136">
+<defs><radialGradient id="mary_button_glaze" cx=".28" cy=".23" r=".82">
+                    <stop stop-color="#fff3b6" />
+                    <stop offset=".55" stop-color="#ffe08a" />
+                    <stop offset="1" stop-color="#efb660" />
+                </radialGradient>
+                <linearGradient id="mary_button_rim" x1="0" y1="0" x2=".85" y2="1">
+                    <stop stop-color="#fff7d6" />
+                    <stop offset=".46" stop-color="#ffdf97" />
+                    <stop offset="1" stop-color="#f0a86f" />
+                </linearGradient>
+                <linearGradient id="mary_button_stitch" x1="0" y1="0" x2=".8" y2="1">
+                    <stop stop-color="#a0adb8" />
+                    <stop offset=".6" stop-color="#687e91" />
+                    <stop offset="1" stop-color="#415465" />
+                </linearGradient>
+                <filter id="mary_cast" x="-.5" y="-.5" width="2" height="2">
+                    <feGaussianBlur stdDeviation="6" />
+                </filter></defs>
+<g transform="rotate(-16)">
+                <ellipse cx="6" cy="11" rx="53" ry="46" fill="#624b36" opacity=".32" filter="url(#mary_cast)" />
+                <path d="M-51 1C-52-30-30-51-2-51C25-52 48-33 51-6C54 23 35 48 8 53C-22 59-46 43-51 15Z" fill="#b67f50" />
+                <path d="M-51-4C-51-31-30-52-2-52C25-53 48-34 51-8C54 21 35 45 8 50C-20 56-45 40-50 13Z" fill="url(#mary_button_rim)" stroke="#b88353" stroke-width="1.2" />
+                <path d="M-44-5C-44-26-27-45-3-45C20-47 42-30 44-8C47 15 31 36 11 42C-11 48-38 35-43 13Z" fill="url(#mary_button_glaze)" />
+                <path d="M-47-6C-45-27-29-44-10-47M-29 40Q-10 52 11 46M29 37Q47 23 49 5" fill="none" stroke="#fff6d6" stroke-width="2.3" stroke-linecap="round" opacity=".94" />
+                <path d="M-35-21L-30-28L-23-30L-25-24L-30-20Z M18-35L23-32L25-27L19-28Z M34 16L37 14L35 22L30 26Z M-29 22L-25 26L-26 30L-31 27Z" fill="#fff2b2" opacity=".65" /><ellipse cx="-12" cy="-11" rx="7" ry="6.7" fill="#dc9f62"/><ellipse cx="-12" cy="-12" rx="5.7" ry="5.3" fill="#493627"/>
+<ellipse cx="12" cy="-10" rx="7" ry="6.7" fill="#dc9f62"/><ellipse cx="12" cy="-11" rx="5.7" ry="5.3" fill="#493627"/>
+<ellipse cx="-11" cy="13" rx="7" ry="6.7" fill="#dc9f62"/><ellipse cx="-11" cy="12" rx="5.7" ry="5.3" fill="#493627"/>
+<ellipse cx="11" cy="12" rx="7" ry="6.7" fill="#dc9f62"/><ellipse cx="11" cy="11" rx="5.7" ry="5.3" fill="#493627"/>
+                <path d="M-12-12Q-3-4 1 1T11 11M-11 12Q-5 5 1 0T12-11" stroke="#41505d" stroke-width="8" stroke-linecap="round" fill="none" />
+                <path d="M-12-12Q-3-4 1 1T11 11M-11 12Q-5 5 1 0T12-11" stroke="url(#mary_button_stitch)" stroke-width="5.6" stroke-linecap="round" fill="none" />
+                <path d="M-10-12Q-4-7-1-4M-6 8Q-1 2 4-1" stroke="#b8c2c9" stroke-width="1.15" stroke-linecap="round" fill="none" opacity=".8" /></g>
+</svg>

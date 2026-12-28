@@ -3,13 +3,14 @@ import {ring,headers,pct,tint,swatch} from './render.js';
 import {prepare} from './export.js';
 const $=id=>document.getElementById(id);
 let key,mode;
-export function start(k){
+export async function start(k){
  key=k;
- mode=key==='W'?'비교표':key==='K'||key==='G'?'도넛':'막대';
+ mode=key==='W'?'비교표':key==='K'||key==='G'||key==='j'?'도넛':'막대';
  $('limit').disabled=series(k)[4].length<=8;
  $('limit').value=$('limit').disabled?'99':'8';
+ // Make the first canvas and both downloadable formats use the same loaded faces.
+ await Promise.allSettled([400,700].map(weight=>document.fonts.load(weight+' 16px Pretendard','메리 123')));
  draw();
- document.fonts.ready.then(()=>draw());
 }
 function state(){
 const [k,title,note,n,all]=series(key),rows=all.slice(0,+$('limit').value),multi='WCDEFNJj'.includes(k);
@@ -24,6 +25,7 @@ return {title,mode,total,note:mode==='도넛'&&multi?'각 조각은 전체 주�
 }
 for(const b of $('range').children)b.onclick=()=>{$('limit').value=b.value;draw()};
 function draw(){
+if(!key)return;
 $('range').hidden=$('limit').disabled;
 for(const b of $('range').children)b.setAttribute('aria-pressed',$('limit').value===b.value);
 prepare(state());
@@ -37,10 +39,11 @@ for(const t of [...key==='W'?['비교표']:[],'막대','도넛','점','표']){
 }
 if(mode==='비교표'||mode==='표'){
 const heat=mode==='비교표';
-plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#6385a2'?'white':'#15242a')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';return}
+plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#657de2'?'white':'#15242a')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';return}
 if(mode==='도넛'){
  const s=state();
- plot.innerHTML='<div class="donuts"><div class="wheel"><canvas id="ring" width="800" height="800" aria-label="'+cap+'"></canvas><output aria-live="polite"></output></div><div class="legend"><div class="legend-head"><span>항목</span><span>'+('WCDEFNJj'.includes(key)?'언급':'응답')+'</span><span>비율</span></div></div></div>';
+ plot.innerHTML='<div class="donuts"><div class="wheel"><canvas id="ring" width="800" height="800" aria-label="'+cap+'"></canvas><output aria-live="polite"></output></div><div class="legend"></div></div>';
+ plot.firstElementChild.classList.toggle("compact",rows.length<=9);
  const canvas=$('ring'),ctx=canvas.getContext('2d');
  const unit='WCDEFNJj'.includes(key)?'회':'건';
  let selected=-1;
@@ -58,7 +61,7 @@ if(mode==='도넛'){
   const x=(event.clientX-rect.left)/rect.width-.5;
   const y=(event.clientY-rect.top)/rect.height-.5;
   const distance=Math.hypot(x,y);
-  if(distance<.315||distance>.49)return -1;
+  if(distance<.33||distance>.5)return -1;
   const value=(Math.atan2(x,-y)/(2*Math.PI)+1)%1*n;
   let sum=0;
   return rows.findIndex(([,v])=>(sum+=v)>value);
@@ -70,7 +73,7 @@ if(mode==='도넛'){
  rows.forEach(([t,v],i)=>{
   const row=document.createElement('button');
   row.className='slice';row.tabIndex=0;
-  row.innerHTML='<span><i style="background:'+swatch(color,i)+'"></i>'+t+'</span><b>'+v+unit+'</b><em>'+pct(v,n)+'</em>';
+  row.innerHTML='<span><i style="background:'+swatch(color,i)+'"></i>'+t+'</span><b>'+v+'</b><em>'+pct(v,n)+'</em>';
   row.onmouseenter=row.onfocus=()=>highlight(i);
   row.onmouseleave=row.onblur=()=>highlight(selected);
   row.onclick=()=>{selected=i===selected?-1:i;highlight(selected)};

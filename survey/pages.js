@@ -15,7 +15,7 @@ function route(parent,slug,title,section=false){
  nav.append(a);
  parent.append(new Option(title,a.href,false,page===slug));
 }
-route(menu,'','설문 목차');
+menu.append(new Option('설문 목차',link(''),false,!page));
 groups.forEach(([label,keys],i)=>{
  const g=document.createElement('optgroup');
  g.label=label;

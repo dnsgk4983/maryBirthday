@@ -47,13 +47,13 @@ function animation(s){
 export function prepare(s){
  const rev=++generation;
  for(const type of ['png','gif']){
- const a=$(type);a.removeAttribute('href');a.removeAttribute('download');a.textContent=type.toUpperCase()+' 준비 중';
+ const a=$(type);a.removeAttribute('href');a.removeAttribute('download');a.querySelector('span').textContent=type.toUpperCase()+' 준비 중';
  if(ready[type]){const old=ready[type].url;setTimeout(()=>URL.revokeObjectURL(old),60000);delete ready[type]}
  const done=blob=>{
  if(rev!==generation)return;
- if(!blob){a.textContent='생성 실패';return}
+ if(!blob){a.querySelector('span').textContent='생성 실패';return}
  const url=URL.createObjectURL(blob),name='Mary-'+String(data.findIndex(d=>d[0]===s.key)+1).padStart(2,'0')+'-'+s.mode+'-'+s.rows.length+'.'+type;
- ready[type]={blob,url,name};a.download=name;a.href=url;a.textContent=type.toUpperCase()+' 저장';
+ ready[type]={blob,url,name};a.download=name;a.href=url;a.querySelector('span').textContent=type.toUpperCase()+' 저장';
  };
  setTimeout(()=>{if(rev!==generation)return;try{if(type==='png')done(new Blob([Uint8Array.from(atob(paint(s,2).toDataURL('image/png').split(',')[1]),ch=>ch.charCodeAt(0))],{type:'image/png'}));else done(animation(s))}catch{done(null)}},type==='gif'?40:0)
  }

@@ -39,7 +39,7 @@ for(const t of [...key==='W'?['비교표']:[],'막대','도넛','점','표']){
 }
 if(mode==='비교표'||mode==='표'){
 const heat=mode==='비교표';
-plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#657de2'?'white':'#15242a')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';return}
+plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#547fa2'?'white':'#15242a')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';return}
 if(mode==='도넛'){
  const s=state();
  plot.innerHTML='<div class="donuts"><div class="wheel"><canvas id="ring" width="800" height="800" aria-label="'+cap+'"></canvas><output aria-live="polite"></output></div><div class="legend"></div></div>';

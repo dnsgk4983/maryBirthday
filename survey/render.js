@@ -1,8 +1,8 @@
 const family=getComputedStyle(document.body).fontFamily;
 const pct=(v,n)=>(v*100/n).toFixed(1)+'%';
 function tint(color,v){return 'rgb('+color.slice(1).match(/../g).map(h=>Math.round(255-(255-parseInt(h,16))*v)).join(',')+')'}
-const palette=["#8395ff","#ffb66f","#61cebd","#f691ac","#c29bef","#76c4f6","#e3cf65","#88ce85","#c8cfe0","#80aed4","#ffa693","#a594e8","#59b9bd","#ffc783","#a8d968","#ff94ce","#8eddd4","#a5aff7","#e2afcc","#8eceeb","#e4c381","#d19cff","#82d8ac","#f3a098","#99b9f6","#d1d890"];
-const swatch=(color,i)=>i===0?(color==='#657de2'?palette[0]:tint(color,.62)):palette[i];
+const palette=["#739cc5","#f3bb58","#6ac4b1","#ee9490","#af9bd7","#77c9ed","#dcce72","#97c688","#c4ced8","#80aed4","#ffa693","#a594e8","#59b9bd","#ffc783","#a8d968","#ff94ce","#8eddd4","#a5aff7","#e2afcc","#8eceeb","#e4c381","#d19cff","#82d8ac","#f3a098","#99b9f6","#d1d890"];
+const swatch=(color,i)=>i===0?(color==='#547fa2'?palette[0]:tint(color,.62)):palette[i];
 const headers=['상징','성격','창작물','매력','전체'];
 
 export {pct,headers,tint,swatch};
@@ -27,16 +27,16 @@ export function ring(c,s,x,y,r,progress=1,active=-1){
   c.font=(bold?'bold ':'')+size+'px '+family;
   c.fillStyle=color;c.fillText(text,0,y,202)
  }
- center(item?item[0]:multi?'총 언급':'전체 응답',item?-36:-27,17,'#596780');
- center(item?pct(item[1],s.n):s.n+(multi?'회':'건'),item?9:15,38,'#202841',true);
- if(item)center(item[1]+(multi?'회':'건'),52,19,'#344eb6');
+ center(item?item[0]:multi?'총 언급':'전체 응답',item?-36:-27,17,'#596776');
+ center(item?pct(item[1],s.n):s.n+(multi?'회':'건'),item?9:15,38,'#233344',true);
+ if(item)center(item[1]+(multi?'회':'건'),52,19,'#385a79');
  c.restore()
 }
 export function paint(s,scale=1,progress=1){
  const {title,note,n,rows,cap,max,color}=s,canvas=document.createElement('canvas'),h=304+Math.max(s.mode==='도넛'?7:0,rows.length)*62;
  canvas.width=1200*scale;canvas.height=h*scale;
  const c=canvas.getContext('2d',{willReadFrequently:true});c.scale(scale,scale);
- const ink='#202841',dim='#596780';
+ const ink='#233344',dim='#596776';
  function box(x,y,w,height,bg){c.fillStyle=bg;c.fillRect(x,y,w,height)}
  function font(size,bold=false){c.font=(bold?700:400)+' '+size+'px '+family}
  function label(t,x,y,size,col=ink,bold=false,align='left'){font(size,bold);c.fillStyle=col;c.textAlign=align;c.fillText(t,x,y)}
@@ -53,7 +53,7 @@ export function paint(s,scale=1,progress=1){
  }else if(s.mode==='비교표'){
  ['키워드',...headers].forEach((t,i)=>label(t,i?294+154*i:52,190,21,dim,false,i?'center':'left'));
  rows.forEach(([t,v,...counts],i)=>{const y=211+i*62;label(t,52,y+39,24);
- [...counts,v].forEach((a,j)=>{const f=Math.sqrt(a/rows[0][1])*progress;box(373+154*j,y,150,58,tint(color,.64*f));label(a,448+154*j,y+38,24,f>.9&&color!=='#657de2'?'white':ink,j===4,'center')})})
+ [...counts,v].forEach((a,j)=>{const f=Math.sqrt(a/rows[0][1])*progress;box(373+154*j,y,150,58,tint(color,.64*f));label(a,448+154*j,y+38,24,f>.9&&color!=='#547fa2'?'white':ink,j===4,'center')})})
  }else{
  const x=446,end=920,w=end-x;
  label('항목',52,193,19,dim);label('응답 수',1030,193,19,dim,false,'right');label('비율',1148,193,19,dim,false,'right');

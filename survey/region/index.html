@@ -7,18 +7,16 @@
 <meta name="referrer" content="no-referrer">
 <title>지하철 광고 선호 지역 · 메리 생일 프로젝트 수요조사</title>
 <link rel="icon" href="../../favicon.svg">
+<link rel="preload" href="../Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../Pretendard-Bold.subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../survey.css">
 <script type="module" src="../pages.js"></script>
 </head>
 <body data-page="region">
-<header><div class="top"><a href="../"><img width="39" height="39" src="../../favicon.svg" alt=""><h1>토키노 메리 생일 프로젝트 수요조사</h1></a><svg class="thread" aria-hidden="true" viewBox="0 0 286 44" fill="none"><path id="strand" d="M2 29C72 28 93 3 154 21S233 27 226 13C218 -1 194 30 252 25L284 21" stroke="#cd9440" stroke-width="1.8"/><use href="#strand" stroke="#ffda80" stroke-width="1.2" y="-1"/></svg><span>전체 응답 <b>193건</b></span></div></header>
+<div id="splash" role="status"><img src="../../favicon.svg" alt="설문 준비 중" width="48" height="48"></div>
+<header><div class="top"><a href="../"><img width="39" height="39" src="../../favicon.svg" alt=""><h1>토키노 메리 생일 프로젝트 수요조사</h1></a><span>전체 응답 <b>193건</b></span></div></header>
 <main><aside aria-label="문항 목록"></aside><article>
 <select id="question" aria-label="문항 선택"></select>
-<div class="intro"><div><h2 id="title"></h2><p id="caption"></p></div><div class="buttons"><a id="png" download><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v4h14v-4"/></svg><span>PNG 저장</span></a><a id="gif" download><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v4h14v-4"/></svg><span>GIF 저장</span></a><button id="view"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M1 10Q10-3 19 10Q10 23 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>미리보기</button></div></div>
-
-<div class="tools"><nav id="modes" aria-label="차트 형식"></nav><div class="options"><div id="range" class="segment" role="group" aria-label="항목 수"><button value="5">상위 5개</button><button value="8">상위 8개</button><button value="99">전체</button></div><input id="limit" type="hidden" value="8"><select id="color" aria-label="차트 색"><option value="#547fa2">파스텔</option><option value="#216356">딥그린</option><option value="#344f85">네이비</option><option value="#97512f">브라운</option><option value="#34363a">흑백</option></select></div></div>
-<div id="plot"></div><p id="note"></p><p id="status" role="status"></p><footer>주관식은 비슷한 표현을 묶고 같은 주제는 한 응답에서 한 번만 집계했습니다. 여러 주제를 언급할 수 있어 합계가 100%를 넘을 수 있습니다.</footer>
-<dialog id="preview"><button id="close">닫기</button><a id="save">다시 다운로드</a> <button id="pick" hidden>다른 이름으로 저장</button><p id="help">이미지를 길게 누르거나 우클릭해서 저장할 수도 있습니다.</p><img id="image" alt="선택한 문항의 차트"></dialog>
-
+<div id="contents"></div><div id="chart" hidden></div>
 </article></main>
 </body></html>

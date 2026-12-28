@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 let generation=0;
 const ready={};
 // GIF89a. A fixed palette keeps the lettering and bar colours consistent between frames.
-function animation(s){
+async function animation(s,rev){
  const canvas=paint(s,1,0),c=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
  const bytes=[],word=n=>bytes.push(n&255,n>>8),ascii=t=>{for(const l of t)bytes.push(l.charCodeAt(0))};
  ascii('GIF89a');word(W);word(H);bytes.push(246,0,0);
@@ -39,6 +39,8 @@ function animation(s){
  }
  frame(0,0,W,H,12);
  for(let f=1;f<=12;f++){
+ await new Promise(resolve=>setTimeout(resolve,0));
+ if(rev!==generation)return null;
  c.drawImage(paint(s,1,1-(1-f/12)**3),0,0);
  frame(50,210,1100,H-303,f===12?360:7)
  }
@@ -46,6 +48,7 @@ function animation(s){
 }
 export function prepare(s){
  const rev=++generation;
+ if(!s)return;
  for(const type of ['png','gif']){
  const a=$(type);a.removeAttribute('href');a.removeAttribute('download');a.querySelector('span').textContent=type.toUpperCase()+' 준비 중';
  if(ready[type]){const old=ready[type].url;setTimeout(()=>URL.revokeObjectURL(old),60000);delete ready[type]}
@@ -55,7 +58,13 @@ export function prepare(s){
  const url=URL.createObjectURL(blob),name='Mary-'+String(data.findIndex(d=>d[0]===s.key)+1).padStart(2,'0')+'-'+s.mode+'-'+s.rows.length+'.'+type;
  ready[type]={blob,url,name};a.download=name;a.href=url;a.querySelector('span').textContent=type.toUpperCase()+' 저장';
  };
- setTimeout(()=>{if(rev!==generation)return;try{if(type==='png')done(new Blob([Uint8Array.from(atob(paint(s,2).toDataURL('image/png').split(',')[1]),ch=>ch.charCodeAt(0))],{type:'image/png'}));else done(animation(s))}catch{done(null)}},type==='gif'?40:0)
+ setTimeout(async()=>{
+  if(rev!==generation)return;
+  try{
+   if(type==='png')paint(s,2).toBlob(done,'image/png');
+   else done(await animation(s,rev));
+  }catch{done(null)}
+ },type==='gif'?40:0);
  }
 }
 let current;

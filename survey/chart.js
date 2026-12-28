@@ -3,13 +3,13 @@ import {ring,headers,pct,tint,swatch} from './render.js';
 import {prepare} from './export.js';
 const $=id=>document.getElementById(id);
 let key,mode;
-export async function start(k){
+export function start(k){
  key=k;
+ if(!k){prepare(null);return}
+ $('color').selectedIndex=0;
  mode=key==='W'?'비교표':key==='K'||key==='G'||key==='j'?'도넛':'막대';
  $('limit').disabled=series(k)[4].length<=8;
  $('limit').value=$('limit').disabled?'99':'8';
- // Make the first canvas and both downloadable formats use the same loaded faces.
- await Promise.allSettled([400,700].map(weight=>document.fonts.load(weight+' 16px Pretendard','메리 123')));
  draw();
 }
 function state(){
@@ -39,7 +39,7 @@ for(const t of [...key==='W'?['비교표']:[],'막대','도넛','점','표']){
 }
 if(mode==='비교표'||mode==='표'){
 const heat=mode==='비교표';
-plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#547fa2'?'white':'#15242a')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';return}
+plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#c28a40'?'white':'#302e2b')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';return}
 if(mode==='도넛'){
  const s=state();
  plot.innerHTML='<div class="donuts"><div class="wheel"><canvas id="ring" width="800" height="800" aria-label="'+cap+'"></canvas><output aria-live="polite"></output></div><div class="legend"></div></div>';

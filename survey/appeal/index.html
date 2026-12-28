@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'none'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>다른 사람에게 소개할 매력 · 메리 생일 프로젝트 수요조사</title>
+<link rel="icon" href="../../favicon.svg">
+<link rel="stylesheet" href="../survey.css">
+<script type="module" src="../pages.js"></script>
+</head>
+<body data-page="appeal">
+<header><div class="top"><a href="../"><img width="39" height="39" src="../../favicon.svg" alt=""><h1>토키노 메리 생일 프로젝트 수요조사</h1></a><span>전체 응답 193건</span></div></header>
+<main><aside aria-label="문항 목록"></aside><article>
+<select id="question" aria-label="문항 선택"></select>
+<div class="intro"><div><h2 id="title"></h2><p id="caption"></p></div><div class="buttons"><a id="png" download>PNG 저장</a><a id="gif" download>GIF 저장</a><button id="view">미리보기</button></div></div>
+
+<div class="tools"><nav id="modes" aria-label="차트 형식"></nav><div class="options"><div id="range" class="segment" role="group" aria-label="항목 수"><button value="5">상위 5개</button><button value="8">상위 8개</button><button value="99">전체</button></div><input id="limit" type="hidden" value="8"><select id="color" aria-label="차트 색"><option value="#6385a2">파스텔</option><option value="#216356">딥그린</option><option value="#344f85">네이비</option><option value="#97512f">브라운</option><option value="#34363a">흑백</option></select></div></div>
+<div id="plot"></div><p id="note"></p><p id="status" role="status"></p><footer>주관식은 비슷한 표현을 묶고 같은 주제는 한 응답에서 한 번만 집계했습니다. 여러 주제를 언급할 수 있어 합계가 100%를 넘을 수 있습니다.</footer>
+<dialog id="preview"><button id="close">닫기</button><a id="save">다시 다운로드</a> <button id="pick" hidden>다른 이름으로 저장</button><p id="help">이미지를 길게 누르거나 우클릭해서 저장할 수도 있습니다.</p><img id="image" alt="선택한 문항의 차트"></dialog>
+
+</article></main>
+</body></html>

@@ -71,7 +71,7 @@ function linesFor(t,r){
  const i=Math.ceil(t.length/2);
  return [t.slice(0,i),t.slice(i)];
 }
-function drawCluster(c,s,layout,width,height,progress=1,active=-1){
+function drawCluster(c,s,layout,width,height,progress=1,active=-1,enter=false){
  const {nodes,w,h}=layout,scale=Math.min(width/w,height/h);
  const shades=colors(s.color);
  c.save();c.translate((width-w*scale)/2,(height-h*scale)/2);
@@ -79,13 +79,22 @@ function drawCluster(c,s,layout,width,height,progress=1,active=-1){
  nodes.forEach(({x,y,r,row},i)=>{
   const radius=r*scale,[t,v]=row;
   c.save();c.translate(x*scale,y*scale);
-  c.beginPath();c.arc(0,0,radius*progress,0,Math.PI*2);
+  if(enter){
+   const delay=.37*i/Math.max(1,nodes.length-1);
+   const t=Math.max(0,Math.min(1,(progress-delay)/.63));
+   if(!t){c.restore();return}
+   // A small spring with a capped overshoot keeps neighbouring circles apart.
+   const u=t-1,zoom=1+2.13*u**3+1.13*u**2;
+   c.scale(zoom,zoom);
+   c.globalAlpha=Math.min(1,t*3);
+  }
+  c.beginPath();c.arc(0,0,enter?radius:radius*progress,0,Math.PI*2);
   c.fillStyle=shades[category(row)];c.fill();
   if(i===active){c.strokeStyle='#473423';c.lineWidth=2;c.stroke()}
   const lines=linesFor(t,radius);
   const size=Math.min(26,Math.max(12,radius*.31),radius*1.65/Math.max(...lines.map(l=>l.length)));
   const count=radius>32;
-  c.globalAlpha=Math.max(0,(progress-.72)/.28);
+  if(!enter)c.globalAlpha=Math.min(1,Math.max(0,(progress-.72)/.28));
   c.fillStyle='#302833';c.font='700 '+size+'px '+family;
   const step=size*1.17;
   lines.forEach((l,j)=>c.fillText(l,0,step*(j-(lines.length-1+(count?1:0))/2),radius*1.7));
@@ -97,7 +106,7 @@ function drawCluster(c,s,layout,width,height,progress=1,active=-1){
  });
  c.restore();
 }
-export function bubbles(plot,s){
+export function bubbles(plot,s,play){
  plot.innerHTML='<div class="bubble-key"></div><output aria-live="polite"></output><div class="cluster"><canvas aria-hidden="true"></canvas></div>';
  const [key,out,box]=plot.children,canvas=box.firstChild;
  const palette=colors(s.color);
@@ -108,10 +117,14 @@ export function bubbles(plot,s){
  });
  const describe=row=>row[0]+' · '+row[1]+'회 · '+pct(row[1],s.total);
  let selected=-1,layout,width,height;
- function highlight(i){
+ let progress=1,active=-1;
+ function paintCluster(i){
   const c=canvas.getContext('2d');
   c.clearRect(0,0,width,height);
-  drawCluster(c,s,layout,width,height,1,i);
+  drawCluster(c,s,layout,width,height,progress,i,true);
+ }
+ function highlight(i){
+  active=i;paintCluster(i);
   out.textContent=i<0?'전체 언급 '+s.total+'회':describe(s.rows[i]);
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',selected===j));
  }
@@ -141,6 +154,7 @@ export function bubbles(plot,s){
   highlight(selected);
  }
  resize();
+ play(t=>{progress=t;paintCluster(active)});
  const observer=new ResizeObserver(()=>{if(box.isConnected)resize();else observer.disconnect()});
  observer.observe(plot);
  return ()=>observer.disconnect();

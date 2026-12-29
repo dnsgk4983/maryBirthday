@@ -46,7 +46,7 @@ async function animation(s,rev){
  }
  bytes.push(59);return new Blob([new Uint8Array(bytes)],{type:'image/gif'})
 }
-export function prepare(s){
+export function prepare(s,delay=0){
  const rev=++generation;
  if(!s)return;
  for(const type of ['png','gif']){
@@ -64,7 +64,7 @@ export function prepare(s){
    if(type==='png')paint(s,2).toBlob(done,'image/png');
    else done(await animation(s,rev));
   }catch{done(null)}
- },type==='gif'?40:0);
+ },delay+(type==='gif'?40:0));
  }
 }
 let current;

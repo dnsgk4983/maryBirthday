@@ -2,11 +2,64 @@ import {series} from './data.js';
 import {bubbles,ring,headers,pct,tint,swatch} from './render.js';
 import {prepare} from './export.js';
 const $=id=>document.getElementById(id);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const seen=new Set();
+function entrance(plot,first){
+ let frame,finish;
+ const animations=[];
+ const enabled=first&&!reduced.matches;
+ function stop(){
+  cancelAnimationFrame(frame);
+  finish?.(1);
+  finish=null;
+  animations.forEach(a=>a.cancel());
+ }
+ function play(paint){
+  if(!enabled)return;
+  finish=paint;
+  let origin;
+  function tick(now){
+   origin??=now;
+   const t=Math.min(1,(now-origin)/640);
+   paint(t);
+   if(t<1)frame=requestAnimationFrame(tick);
+   else finish=null;
+  }
+  paint(0);
+  frame=requestAnimationFrame(tick);
+ }
+ function reveal(){
+  if(!enabled)return;
+  const bars=plot.querySelector('.row u');
+  const frames=bars?[
+   {transform:'scaleX(0)',opacity:0,transformOrigin:'left'},
+   {transform:'scaleX(1)',opacity:1,transformOrigin:'left'}
+  ]:[
+   {opacity:0,transform:'translateY(5px)'},
+   {opacity:1,transform:'translateY(-1px)',offset:.76},
+   {opacity:1,transform:'none'}
+  ];
+  plot.querySelectorAll(bars?'.row u':'tbody tr,.slice').forEach((el,i)=>{
+   animations.push(el.animate(frames,{duration:bars?430:320,delay:Math.min(i*32,205),
+    easing:bars?'cubic-bezier(.28,.86,.36,1)':'ease-out',fill:'backwards'}));
+  });
+ }
+ const events=['pointerdown','focusin','pointermove'];
+ if(enabled){
+  events.forEach(name=>plot.addEventListener(name,stop,{once:true,capture:true}));
+  reduced.addEventListener('change',stop);
+ }
+ return {play,reveal,dispose(){
+  events.forEach(name=>plot.removeEventListener(name,stop,true));
+  reduced.removeEventListener('change',stop);
+  stop();
+ }};
+}
 let key,mode,dispose;
 export function start(k){
- dispose?.();
+ seen.clear();
  key=k;
- if(!k){prepare(null);return}
+ if(!k){dispose?.();dispose=null;prepare(null);return}
  $('color').selectedIndex=0;
  mode=key==='W'?'비교표':key==='K'||key==='G'||key==='j'?'도넛':'막대';
  $('limit').disabled=series(k)[4].length<=8;
@@ -31,27 +84,32 @@ dispose?.();dispose=null;
 if(!key)return;
 $('range').hidden=$('limit').disabled;
 for(const b of $('range').children)b.setAttribute('aria-pressed',$('limit').value===b.value);
-prepare(state());
+const first=!seen.has(mode);
+prepare(state(),first&&!reduced.matches?660:0);
 const {title,note,n,rows,cap,max,color}=state();
 document.body.style.setProperty('--accent',color);
 $('title').textContent=title;$('caption').textContent=cap;$('note').textContent=note;$('status').textContent='';
 const plot=$('plot');plot.className=mode==='점'?'point':'';
+const motion=entrance(plot,first);
+seen.add(mode);
+dispose=motion.dispose;
 $('modes').replaceChildren();
 for(const t of [...key==='W'?['비교표','막대','도넛','버블']:['막대','도넛'],'점','표']){
  const b=document.createElement('button');b.textContent=t==="점"?"점 차트":t==="표"?"수치표":t;b.dataset.mode=t;b.setAttribute('aria-pressed',mode===t);b.onclick=e=>{if(t==='버블'&&mode!==t)$('limit').value='99';mode=t;draw();if(!e.detail)[...$('modes').children].find(x=>x.dataset.mode===t).focus({preventScroll:true})};$('modes').append(b)
 }
-if(mode==='버블'){dispose=bubbles(plot,state());return}
+if(mode==='버블'){const release=bubbles(plot,state(),motion.play);dispose=()=>{motion.dispose();release()};return}
 if(mode==='비교표'||mode==='표'){
 const heat=mode==='비교표';
-plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#c28a40'?'white':'#302e2b')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';return}
+plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#c28a40'?'white':'#302e2b')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';motion.reveal();return}
 if(mode==='도넛'){
  const s=state();
  plot.innerHTML='<div class="donuts"><div class="wheel"><canvas id="ring" width="800" height="800" aria-label="'+cap+'"></canvas><output aria-live="polite"></output></div><div class="legend"></div></div>';
  plot.firstElementChild.classList.toggle("compact",rows.length<=9);
  const canvas=$('ring'),ctx=canvas.getContext('2d');
  const unit='WCDEFNJj'.includes(key)?'회':'건';
- let selected=-1;
+ let selected=-1,active=-1;
  function highlight(i){
+  active=i;
   const item=rows[i];
   canvas.setAttribute('aria-label',item?item[0]+' '+item[1]+unit+' '+pct(item[1],n):cap);
   plot.querySelector('output').textContent=item?item[0]+' · '+item[1]+unit+' · '+pct(item[1],n):'';
@@ -74,6 +132,10 @@ if(mode==='도넛'){
  canvas.onpointerleave=e=>{if(e.pointerType!=='touch')highlight(selected)};
  canvas.onclick=e=>{const i=hit(e);selected=i===selected?-1:i;highlight(selected)};
  highlight(-1);
+ motion.play(t=>{
+  ctx.clearRect(0,0,800,800);
+  ring(ctx,s,400,400,400,1-(1-t)**3,active);
+ });
  rows.forEach(([t,v],i)=>{
   const row=document.createElement('button');
   row.className='slice';row.tabIndex=0;
@@ -84,7 +146,8 @@ if(mode==='도넛'){
   row.onkeydown=e=>{if(e.key==='Escape'){selected=-1;highlight(-1)}};
   plot.querySelector('.legend').append(row)
  });
- return}
+ motion.reveal();return}
 $('plot').innerHTML='<div class="row head"><span>항목</span><div><span>0%</span><span>'+max+'%</span></div><b>응답 수</b><em>비율</em></div>'+rows.map(([t,v])=>'<div class="row"><span>'+t+'</span><i><u style="width:'+10000*v/n/max+'%"></u></i><b>'+v+'건</b><em>'+pct(v,n)+'</em></div>').join('')
+ motion.reveal();
 }
 $('color').onchange=$('limit').onchange=draw;

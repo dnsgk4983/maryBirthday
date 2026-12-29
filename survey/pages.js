@@ -1,9 +1,9 @@
-import {groups,series,sections,slugs} from './data.js';
+import {groups,series,sections,slugs} from './sealed.js';
 
 
 const root=new URL('./',import.meta.url);
-const link=slug=>new URL(slug?slug+'/':'./',root).href;
-document.querySelector('.top a').href=root.href;
+const link=slug=>new URL(slug?slug+'/':'./',root).href+location.hash;
+document.querySelector('.top a').href=link();
 const nav=document.querySelector('aside');
 const menu=document.getElementById('question');
 const chart=document.getElementById('chart');
@@ -92,7 +92,7 @@ document.addEventListener('click',e=>{
  navigate(a.href);
 });
 menu.onchange=()=>navigate(menu.value);
-const current=()=>new URL(location.pathname.replace(/index\.html$/,''),location.origin).href;
+const current=()=>new URL(location.pathname.replace(/index\.html$/,''),location.origin).href+location.hash;
 window.addEventListener('popstate',()=>{if(destinations.has(current()))render(current())});
 window.addEventListener('pageshow',()=>{menu.value=current()});
 await Promise.allSettled([400,700].map(weight=>document.fonts.load(weight+' 16px Pretendard','메리 123')));

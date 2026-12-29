@@ -1,9 +1,10 @@
 import {series} from './data.js';
-import {ring,headers,pct,tint,swatch} from './render.js';
+import {bubbles,ring,headers,pct,tint,swatch} from './render.js';
 import {prepare} from './export.js';
 const $=id=>document.getElementById(id);
-let key,mode;
+let key,mode,dispose;
 export function start(k){
+ dispose?.();
  key=k;
  if(!k){prepare(null);return}
  $('color').selectedIndex=0;
@@ -21,10 +22,12 @@ if(mode==='도넛'){
  const rem=total-rows.reduce((v,r)=>v+r[1],0);if(rem)rows.push(['나머지 항목',rem]);
  cap=multi?'응답 '+n+'건 · 총 '+total+'개 주제 언급 기준':'응답 '+n+'건 · 단일 선택'
 }
+if(mode==='버블')return {title,mode,total,rows,color:$('color').value,key:k,cap:'응답 '+n+'건 · 총 '+total+'회 언급 · '+rows.length+'개 키워드',note:'원의 면적은 언급 횟수, 색은 가장 많이 언급된 문항을 나타냅니다. 비율은 전체 언급 횟수 기준입니다.'};
 return {title,mode,total,note:mode==='도넛'&&multi?'각 조각은 전체 주제 언급 중 비중입니다. 한 응답에서 여러 주제를 언급할 수 있습니다.':note,n:mode==='도넛'?total:n,rows,cap,max,color:$('color').value,key:k}
 }
 for(const b of $('range').children)b.onclick=()=>{$('limit').value=b.value;draw()};
 function draw(){
+dispose?.();dispose=null;
 if(!key)return;
 $('range').hidden=$('limit').disabled;
 for(const b of $('range').children)b.setAttribute('aria-pressed',$('limit').value===b.value);
@@ -34,9 +37,10 @@ document.body.style.setProperty('--accent',color);
 $('title').textContent=title;$('caption').textContent=cap;$('note').textContent=note;$('status').textContent='';
 const plot=$('plot');plot.className=mode==='점'?'point':'';
 $('modes').replaceChildren();
-for(const t of [...key==='W'?['비교표']:[],'막대','도넛','점','표']){
- const b=document.createElement('button');b.textContent=t==="점"?"점 차트":t==="표"?"수치표":t;b.dataset.mode=t;b.setAttribute('aria-pressed',mode===t);b.onclick=e=>{mode=t;draw();if(!e.detail)[...$('modes').children].find(x=>x.dataset.mode===t).focus({preventScroll:true})};$('modes').append(b)
+for(const t of [...key==='W'?['비교표','막대','도넛','버블']:['막대','도넛'],'점','표']){
+ const b=document.createElement('button');b.textContent=t==="점"?"점 차트":t==="표"?"수치표":t;b.dataset.mode=t;b.setAttribute('aria-pressed',mode===t);b.onclick=e=>{if(t==='버블'&&mode!==t)$('limit').value='99';mode=t;draw();if(!e.detail)[...$('modes').children].find(x=>x.dataset.mode===t).focus({preventScroll:true})};$('modes').append(b)
 }
+if(mode==='버블'){dispose=bubbles(plot,state());return}
 if(mode==='비교표'||mode==='표'){
 const heat=mode==='비교표';
 plot.innerHTML='<table><thead><tr><th>항목</th>'+(heat?headers:['응답 수','비율']).map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([t,v,...counts])=>'<tr><th scope="row">'+t+'</th>'+(heat?[...counts,v].map(x=>{const f=Math.sqrt(x/rows[0][1]);return '<td style="background:'+tint(color,f*.64)+';color:'+(f>.9&&color!=='#c28a40'?'white':'#302e2b')+'">'+x+'</td>'}).join(''):'<td>'+v+'건</td><td>'+pct(v,n)+'</td>')+'</tr>').join('')+'</tbody></table>';return}

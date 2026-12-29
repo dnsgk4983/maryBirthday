@@ -32,8 +32,133 @@ export function ring(c,s,x,y,r,progress=1,active=-1){
  if(item)center(item[1]+(multi?'회':'건'),52,19,'#795326');
  c.restore()
 }
+// Each bubble represents one deduplicated keyword count.
+const labels=['상징','성격','창작물','매력','공동 1위'];
+function category([,,...counts]){
+ const max=Math.max(...counts);
+ return counts.indexOf(max)===counts.lastIndexOf(max)?counts.indexOf(max):4;
+}
+function colors(accent){
+ return [accent==='#c28a40'?'#efc787':tint(accent,.47),'#92cfbe','#bbb6e7','#f5a99e','#a2cde6'];
+}
+function pack(rows,aspect){
+ const nodes=[];
+ for(const row of rows){
+  const r=Math.sqrt(row[1]),p=r+.19;
+  let best=Infinity,choice;
+  // Consider points on the perimeter of every placed circle.
+  function test(x,y){
+   const cost=Math.hypot(x/aspect,y);
+   if(cost>=best||nodes.some(a=>(a.x-x)**2+(a.y-y)**2<(p+a.p)**2-1e-6))return;
+   best=cost;choice={x,y,p,r,row};
+  }
+  if(!nodes.length)test(0,0);
+  for(const a of nodes)for(let i=0;i<120;i++){
+   const t=i*Math.PI/60;
+   test(a.x+Math.cos(t)*(p+a.p),a.y+Math.sin(t)*(p+a.p));
+  }
+  nodes.push(choice);
+ }
+ const min=k=>Math.min(...nodes.map(a=>a[k]-a.p));
+ const span=k=>Math.max(...nodes.map(a=>a[k]+a.p))-min(k);
+ const left=min('x'),top=min('y'),w=span('x'),h=span('y');
+ return {nodes:nodes.map(a=>({...a,x:a.x-left,y:a.y-top})),w,h};
+}
+function linesFor(t,r){
+ if(t.length<=3||(r>55&&t.length<=5))return [t];
+ const parts=t.split('·');
+ if(parts.length===2)return [parts[0]+'·',parts[1]];
+ const i=Math.ceil(t.length/2);
+ return [t.slice(0,i),t.slice(i)];
+}
+function drawCluster(c,s,layout,width,height,progress=1,active=-1){
+ const {nodes,w,h}=layout,scale=Math.min(width/w,height/h);
+ const shades=colors(s.color);
+ c.save();c.translate((width-w*scale)/2,(height-h*scale)/2);
+ c.textAlign='center';c.textBaseline='middle';
+ nodes.forEach(({x,y,r,row},i)=>{
+  const radius=r*scale,[t,v]=row;
+  c.save();c.translate(x*scale,y*scale);
+  c.beginPath();c.arc(0,0,radius*progress,0,Math.PI*2);
+  c.fillStyle=shades[category(row)];c.fill();
+  if(i===active){c.strokeStyle='#473423';c.lineWidth=2;c.stroke()}
+  const lines=linesFor(t,radius);
+  const size=Math.min(26,Math.max(12,radius*.31),radius*1.65/Math.max(...lines.map(l=>l.length)));
+  const count=radius>32;
+  c.globalAlpha=Math.max(0,(progress-.72)/.28);
+  c.fillStyle='#302833';c.font='700 '+size+'px '+family;
+  const step=size*1.17;
+  lines.forEach((l,j)=>c.fillText(l,0,step*(j-(lines.length-1+(count?1:0))/2),radius*1.7));
+  if(count){
+   c.font='400 '+Math.max(11,size*.83)+'px '+family;
+   c.fillText(v+'회',0,step*lines.length/2,radius*1.6);
+  }
+  c.restore();
+ });
+ c.restore();
+}
+export function bubbles(plot,s){
+ plot.innerHTML='<div class="bubble-key"></div><output aria-live="polite"></output><div class="cluster"><canvas aria-hidden="true"></canvas></div>';
+ const [key,out,box]=plot.children,canvas=box.firstChild;
+ const palette=colors(s.color);
+ labels.forEach((name,i)=>{
+  if(!s.rows.some(row=>category(row)===i))return;
+  const tag=document.createElement('span');
+  tag.style.setProperty('--dot',palette[i]);tag.textContent=name;key.append(tag);
+ });
+ const describe=row=>row[0]+' · '+row[1]+'회 · '+pct(row[1],s.total);
+ let selected=-1,layout,width,height;
+ function highlight(i){
+  const c=canvas.getContext('2d');
+  c.clearRect(0,0,width,height);
+  drawCluster(c,s,layout,width,height,1,i);
+  out.textContent=i<0?'전체 언급 '+s.total+'회':describe(s.rows[i]);
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',selected===j));
+ }
+ const buttons=s.rows.map((row,i)=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-label',describe(row));
+  b.onpointerenter=e=>{if(e.pointerType==='mouse')highlight(i)};
+  b.onfocus=()=>highlight(i);
+  b.onpointerleave=b.onblur=()=>highlight(selected);
+  b.onclick=()=>{selected=selected===i?-1:i;highlight(selected)};
+  b.onkeydown=e=>{if(e.key==='Escape'){selected=-1;highlight(-1)}};
+  box.append(b);return b;
+ });
+ function resize(){
+  const available=plot.clientWidth;
+  if(!available)return;
+  layout=pack(s.rows,available < 520 ? .81 : 1.68);
+  const {nodes,w,h}=layout;
+  width=Math.min(available,(available<520?490:430)*w/h);
+  height=width*h/w;
+  box.style.width=width+'px';box.style.height=height+'px';
+  canvas.width=Math.ceil(width*2);canvas.height=Math.ceil(height*2);
+  canvas.getContext('2d').scale(canvas.width/width,canvas.height/height);
+  nodes.forEach(({x,y,r},i)=>Object.assign(buttons[i].style,{
+   left:(x-r)/w*100+'%',top:(y-r)/h*100+'%',width:2*r/w*100+'%',height:2*r/h*100+'%'
+  }));
+  highlight(selected);
+ }
+ resize();
+ const observer=new ResizeObserver(()=>{if(box.isConnected)resize();else observer.disconnect()});
+ observer.observe(plot);
+ return ()=>observer.disconnect();
+}
+function exportCluster(c,s,progress){
+ const shades=colors(s.color);
+ c.save();c.font='bold 20px '+family;c.textAlign='left';
+ labels.forEach((l,i)=>{
+  const x=326+120*i;
+  c.fillStyle=shades[i];c.beginPath();c.arc(x,198,9,0,Math.PI*2);c.fill();
+  c.fillStyle='#302833';c.fillText(l,x+17,205);
+ });
+ c.translate(52,232);
+ drawCluster(c,s,pack(s.rows,1.68),1096,700,progress);
+ c.restore();
+}
 export function paint(s,scale=1,progress=1){
- const {title,note,n,rows,cap,max,color}=s,canvas=document.createElement('canvas'),h=304+Math.max(s.mode==='도넛'?7:0,rows.length)*62;
+ const {title,note,n,rows,cap,max,color}=s,canvas=document.createElement('canvas'),h=s.mode==='버블'?1050:304+Math.max(s.mode==='도넛'?7:0,rows.length)*62;
  canvas.width=1200*scale;canvas.height=h*scale;
  const c=canvas.getContext('2d',{willReadFrequently:true});c.scale(scale,scale);
  const ink='#302e2b',dim='#66625c';
@@ -44,7 +169,8 @@ export function paint(s,scale=1,progress=1){
  box(0,0,1200,h,'white');box(52,34,1096,3,ink);
  label('토키노 메리 생일 프로젝트 수요조사',52,76,21,color,true);label(cap,1148,76,21,dim,false,'right');
  label(title,50,142,42,ink,true);
- if(s.mode==='도넛'){
+ if(s.mode==='버블')exportCluster(c,s,progress);
+ else if(s.mode==='도넛'){
  ring(c,s,268,210+Math.min(250,(h-304)/2),200,progress);
  rows.forEach(([t,v],i)=>{
  const y=249+i*62;box(505,y-20,18,18,swatch(color,i));
